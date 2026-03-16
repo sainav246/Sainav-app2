@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<title>Leaf Chat</title>
+
+<link rel="icon" href="/static/favicon.png">
+<link rel="stylesheet" href="/static/style.css">
+
+<script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
+
+</head>
+
+<body>
+
+<div class="topbar">
+<h2>🌿 Leaf Chat</h2>
+<a href="/logout">Logout</a>
+</div>
+
+<div class="container">
+
+<div class="chat-area">
+
+<div id="chat"></div>
+
+<div class="msgbox">
+<input id="msg" placeholder="Type message...">
+<button onclick="sendMsg()">Send</button>
+</div>
+
+</div>
+
+<div class="users">
+
+<h3>Online Users</h3>
+<ul id="userlist"></ul>
+
+</div>
+
+</div>
+
+<script>
+
+var socket = io();
+
+socket.on("message", function(msg){
+
+var chat = document.getElementById("chat");
+chat.innerHTML += "<p>"+msg+"</p>";
+chat.scrollTop = chat.scrollHeight;
+
+});
+
+socket.on("user_list", function(users){
+
+var list = document.getElementById("userlist");
+list.innerHTML = "";
+
+users.forEach(function(user){
+
+var li = document.createElement("li");
+li.innerText = user;
+list.appendChild(li);
+
+});
+
+});
+
+function sendMsg(){
+
+var msg = document.getElementById("msg").value;
+
+if(msg.trim() !== ""){
+socket.send(msg);
+document.getElementById("msg").value="";
+}
+
+}
+
+</script>
+
+</body>
+
+</html>
